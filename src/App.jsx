@@ -2,13 +2,34 @@ import { useState } from 'react'
 import Logo from './UI/logo'
 import CameraFeed from './components/Camera/CameraFeed'
 import MicButton from './components/Microphone/MicButton'
+import ResultPanel from './components/Result/ResultPanel'
+import { mockScan } from './services/api'
+import useSpeech from './hooks/useSpeech'
 
 function App() {
+  const { speak } = useSpeech()
   const [transcript, setTranscript] = useState('')
+  const [result, setResult] = useState(null)
+  const [isLoading, setIsLoading] = useState(false)
 
-  const handleTranscript = (text) => {
+  const handleTranscript = async (text) => {
     setTranscript(text)
-    console.log('User said:', text)
+    setIsLoading(true)
+    setResult(null)
+
+    try {
+      const response = await mockScan(text)
+      setResult(response)
+      speak(response.answer)
+    } catch (error) {
+      console.error('Error:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleCallVolunteer = () => {
+    alert('Connecting to verified volunteer...')
   }
 
   return (
@@ -25,15 +46,34 @@ function App() {
       {/* camera */}
       <CameraFeed />
 
-      {/* bottom bar */}
-      <div className="bg-[#111] px-4 py-5 flex flex-col items-center gap-2">
-        <MicButton onTranscript={handleTranscript} />
-        {transcript && (
-          <p className="text-white text-xs opacity-50 text-center">
-            "{transcript}"
+      {/* loading indicator */}
+      {isLoading && (
+        <div className="bg-[#111] px-4 py-3 text-center">
+          <p className="text-[#FFB450] text-xs animate-pulse">
+            iris is thinking...
           </p>
-        )}
-      </div>
+        </div>
+      )}
+
+      {/* result panel */}
+      {result && (
+        <ResultPanel
+          result={result}
+          onCallVolunteer={handleCallVolunteer}
+        />
+      )}
+
+      {/* bottom bar */}
+      {!result && !isLoading && (
+        <div className="bg-[#111] px-4 py-5 flex flex-col items-center gap-2">
+          <MicButton onTranscript={handleTranscript} />
+          {transcript && (
+            <p className="text-white text-xs opacity-50 text-center">
+              "{transcript}"
+            </p>
+          )}
+        </div>
+      )}
 
     </div>
   )
