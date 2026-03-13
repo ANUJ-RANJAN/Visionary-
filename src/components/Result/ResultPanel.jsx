@@ -27,7 +27,7 @@ const ConfidenceBar = ({ confidence }) => {
   )
 }
 
-const ResultPanel = ({ result, onCallVolunteer }) => {
+const ResultPanel = ({ result, onCallVolunteer, onScanAgain }) => {
   const { speak } = useSpeech()
 
   if (!result) return null
@@ -77,6 +77,15 @@ const ResultPanel = ({ result, onCallVolunteer }) => {
         )}
 
       </div>
+
+      {/* scan again */}
+      <button
+        onClick={onScanAgain}
+        className="w-full py-2 rounded-xl bg-[#FFB450] bg-opacity-10 border border-[#FFB450] border-opacity-30 text-[#FFB450] text-xs tracking-widest uppercase hover:bg-opacity-20 transition-all"
+      >
+        scan again
+      </button>
+
     </div>
   )
 }
