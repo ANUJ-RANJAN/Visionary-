@@ -3,7 +3,6 @@ const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
 const scanRoute = require('./routes/scan');
-const searchRoute = require('./routes/search');
 
 const app = express();
 
@@ -13,7 +12,6 @@ app.use(morgan('dev'));
 
 // routes
 app.use('/scan', scanRoute);
-app.use('/search', searchRoute);
 
 app.use((req, res) => {
   res.status(404).json({ error: `Route not found: ${req.method} ${req.path}` });

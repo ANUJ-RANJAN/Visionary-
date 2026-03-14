@@ -42,7 +42,7 @@ const ResultPanel = ({ result, onCallVolunteer, onScanAgain }) => {
 
       {/* label */}
       <p className="text-[#FFB450] text-xs tracking-widest uppercase opacity-60">
-        iris says
+        {result.source === 'barcode' ? 'found in database' : 'iris says'}
       </p>
 
       {/* answer */}

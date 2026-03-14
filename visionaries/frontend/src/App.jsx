@@ -25,11 +25,44 @@ function App() {
 
     try {
       const imageBase64 = captureFrame();
-      const response = await scanImage(imageBase64, text);
+
+      // try barcode detection in browser first
+      let barcode = null;
+      try {
+        if (window.BarcodeDetector) {
+          const detector = new window.BarcodeDetector({
+            formats: [
+              'ean_13',
+              'ean_8', 
+              'upc_a',
+              'upc_e',
+              'code_128',
+              'code_39',
+              'qr_code',
+              'data_matrix'
+            ]
+          });
+          
+          const img = new Image();
+          img.src = imageBase64;
+          await new Promise(resolve => img.onload = resolve);
+          
+          const barcodes = await detector.detect(img);
+          console.log('Barcodes found:', barcodes.length);
+          if (barcodes.length > 0) {
+            barcode = barcodes[0].rawValue;
+            console.log('Barcode detected:', barcode);
+          }
+        }
+      } catch (barcodeErr) {
+        console.log('Barcode detection error:', barcodeErr);
+      }
+      const response = await scanImage(imageBase64, text, barcode);
 
       const mapped = {
         answer: response.answer,
         confidence: response.lowConfidence ? 0.5 : 0.9,
+        source: response.source,
         product: response.product,
       };
 

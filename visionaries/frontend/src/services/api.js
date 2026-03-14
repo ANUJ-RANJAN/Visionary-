@@ -8,26 +8,16 @@ const api = axios.create({
 })
 
 // scan image + question -> get AI response
-export const scanImage = async (imageBase64, question) => {
+export const scanImage = async (imageBase64, question, barcode = null) => {
   try {
     const response = await api.post('/scan', {
       image: imageBase64,
       question,
+      barcode
     })
     return response.data
   } catch (error) {
     console.error('Scan error:', error)
-    throw error
-  }
-}
-
-// barcode lookup
-export const lookupBarcode = async (barcode) => {
-  try {
-    const response = await api.get(`/product/${barcode}`)
-    return response.data
-  } catch (error) {
-    console.error('Barcode error:', error)
     throw error
   }
 }
