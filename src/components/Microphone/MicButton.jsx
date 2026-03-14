@@ -4,8 +4,18 @@ import useMicrophone from '../../hooks/useMicrophone'
 const MicButton = ({ onTranscript }) => {
   const { isListening, startListening, stopListening } = useMicrophone(onTranscript)
 
+  const handleTouchStart = (e) => {
+    e.preventDefault()
+    startListening()
+  }
+
+  const handleTouchEnd = (e) => {
+    e.preventDefault()
+    stopListening()
+  }
+
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex flex-col items-center gap-2 select-none">
       
       {/* pulsing rings when listening */}
       <div className="relative flex items-center justify-center">
@@ -20,11 +30,11 @@ const MicButton = ({ onTranscript }) => {
         <button
           onMouseDown={startListening}
           onMouseUp={stopListening}
-          onTouchStart={startListening}
-          onTouchEnd={stopListening}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
           className={`
             relative z-10 w-16 h-16 rounded-full flex items-center justify-center
-            transition-all duration-200
+            transition-all duration-200 select-none touch-none
             ${isListening
               ? 'bg-[#FFB450] scale-110'
               : 'bg-[#FFB450] opacity-90 hover:opacity-100 hover:scale-105'
