@@ -12,17 +12,12 @@
  * Response: JSON
  *   - answer: Claude's text response (read aloud by frontend)
  *   - lowConfidence: true if Claude sounds uncertain about the answer
- *   - product: structured product info from Elastic, null until connected
  */
 const express = require('express');
 const router = express.Router();
 const axios = require('axios');
 const { isLowConfidence } = require('../utils/confidence');
-const { searchProduct } = require('../utils/elasticSearch');
 
-function extractProductName(answer) {
-  return answer.split('\n')[0].trim();
-}
 
 router.post('/', async (req, res) => {
   const { image, question } = req.body;
@@ -81,13 +76,10 @@ Base this on how clearly you can see the object and read any text in the image.`
 
     const answer = response.data.content[0].text;
     const lowConfidence = isLowConfidence(answer);
-    const productName = extractProductName(answer);
-    const product = await searchProduct(productName);
 
     res.status(200).json({
       answer,
       lowConfidence,
-      product
     });
 
   } catch (e) {
