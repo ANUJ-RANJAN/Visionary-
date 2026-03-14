@@ -16,6 +16,7 @@
 const express = require('express');
 const router = express.Router();
 const axios = require('axios');
+const { BarcodeDetector } = require('barcode-detector/ponyfill');
 const { isLowConfidence } = require('../utils/confidence');
 
 
@@ -32,9 +33,22 @@ router.post('/', async (req, res) => {
   try {
     // strip base64 header if present e.g. "data:image/jpeg;base64,..."
     const base64Image = image.includes(',') ? image.split(',')[1] : image;
-    const mimeType = image.includes('data:') 
-      ? image.split(';')[0].split(':')[1] 
+    const mimeType = image.includes('data:')
+      ? image.split(';')[0].split(':')[1]
       : 'image/jpeg';
+
+    // Attempt barcode detection before sending image to Anthropic
+    try {
+      const imageBuffer = Buffer.from(base64Image, 'base64');
+      const blob = new Blob([imageBuffer], { type: mimeType });
+      const barcodeDetector = new BarcodeDetector();
+      const barcodes = await barcodeDetector.detect(blob);
+      if (barcodes.length > 0) {
+        console.log('Barcode detected');
+      }
+    } catch (err) {
+      console.error('Barcode detection failed:', err?.message || err);
+    }
 
     const response = await axios.post(
       'https://api.anthropic.com/v1/messages',
