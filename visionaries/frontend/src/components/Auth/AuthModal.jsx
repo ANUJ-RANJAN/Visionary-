@@ -2,18 +2,18 @@ import { useState } from 'react'
 import { X } from 'lucide-react'
 import SignInForm from './SignInForm'
 import UserSignUpForm from './UserSignUpForm'
-import VolunteerSignUpForm from './VolunteerSignUpForm'
+import VolunteerSignUpForm from './VolunteerSignupForm'
 
 const LandingOptions = ({ role, setRole, onSignIn, onSignUp, onGuest }) => {
   return (
     <>
       <div className="text-center">
         <h1 className="text-[#FFB450] text-3xl font-semibold tracking-wide">iris</h1>
-        <p className="text-white opacity-30 text-xs mt-1">AI vision for everyone</p>
+        <p className="text-white opacity-70 text-sm mt-1">AI vision for everyone</p>
       </div>
 
       <div className="flex flex-col gap-3">
-        <p className="text-white opacity-40 text-xs uppercase tracking-widest">i am a...</p>
+        <p className="text-white opacity-70 text-sm uppercase tracking-widest">i am a...</p>
         <div className="flex flex-col gap-2">
 
           <button
@@ -26,8 +26,8 @@ const LandingOptions = ({ role, setRole, onSignIn, onSignUp, onGuest }) => {
           >
             <div className="w-8 h-8 rounded-full bg-[#FFB450] bg-opacity-15 flex items-center justify-center text-sm">👁️</div>
             <div className="flex-1 text-left">
-              <p className={`text-sm font-medium ${role === 'user' ? 'text-[#FFB450]' : 'text-white opacity-60'}`}>User</p>
-              <p className="text-white opacity-30 text-xs">I need assistance</p>
+              <p className={`text-base font-medium ${role === 'user' ? 'text-[#FFB450]' : 'text-white'}`}>User</p>
+              <p className="text-white opacity-70 text-sm">I need assistance</p>
             </div>
             <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${
               role === 'user' ? 'bg-[#FFB450] border-[#FFB450]' : 'border-white border-opacity-20'
@@ -46,8 +46,8 @@ const LandingOptions = ({ role, setRole, onSignIn, onSignUp, onGuest }) => {
           >
             <div className="w-8 h-8 rounded-full bg-white bg-opacity-5 flex items-center justify-center text-sm">🤝</div>
             <div className="flex-1 text-left">
-              <p className={`text-sm font-medium ${role === 'volunteer' ? 'text-[#FFB450]' : 'text-white opacity-60'}`}>Volunteer</p>
-              <p className="text-white opacity-30 text-xs">I want to help</p>
+              <p className={`text-base font-medium ${role === 'volunteer' ? 'text-[#FFB450]' : 'text-white'}`}>Volunteer</p>
+              <p className="text-white opacity-70 text-sm">I want to help</p>
             </div>
             <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${
               role === 'volunteer' ? 'bg-[#FFB450] border-[#FFB450]' : 'border-white border-opacity-20'
@@ -60,10 +60,10 @@ const LandingOptions = ({ role, setRole, onSignIn, onSignUp, onGuest }) => {
       </div>
 
       <div className="flex flex-col gap-2">
-        <button onClick={onSignIn} className="w-full py-3 rounded-xl bg-[#FFB450] text-[#0d0d0d] text-sm font-semibold">
+        <button onClick={onSignIn} className="w-full py-3 rounded-xl bg-[#FFB450] text-[#0d0d0d] text-base font-semibold">
           sign in
         </button>
-        <button onClick={onSignUp} className="w-full py-3 rounded-xl bg-[#FFB450] bg-opacity-10 border border-[#FFB450] border-opacity-30 text-[#FFB450] text-sm">
+        <button onClick={onSignUp} className="w-full py-3 rounded-xl bg-[#FFB450] bg-opacity-10 border border-[#FFB450] border-opacity-30 text-[#FFB450] text-base">
           create account
         </button>
 
@@ -71,23 +71,23 @@ const LandingOptions = ({ role, setRole, onSignIn, onSignUp, onGuest }) => {
           <>
             <div className="flex items-center gap-2">
               <div className="flex-1 h-px bg-white bg-opacity-10" />
-              <span className="text-white opacity-30 text-xs">or</span>
+              <span className="text-white opacity-70 text-sm">or</span>
               <div className="flex-1 h-px bg-white bg-opacity-10" />
             </div>
-            <button onClick={onGuest} className="w-full py-3 rounded-xl bg-white bg-opacity-5 border border-white border-opacity-10 text-white opacity-40 text-sm">
+            <button onClick={onGuest} className="w-full py-3 rounded-xl bg-white bg-opacity-5 border border-white border-opacity-10 text-white opacity-70 text-base">
               continue as guest 👁️
             </button>
             <div className="bg-[#FFB450] bg-opacity-5 border border-[#FFB450] border-opacity-15 rounded-xl p-3">
-              <p className="text-[#FFB450] text-xs mb-1">guest mode</p>
-              <p className="text-white opacity-30 text-xs">camera + AI works · no history · no volunteer access</p>
+              <p className="text-[#FFB450] text-sm mb-1">guest mode</p>
+              <p className="text-white opacity-70 text-sm">camera + AI works · no history · no volunteer access</p>
             </div>
           </>
         )}
 
         {role === 'volunteer' && (
           <div className="bg-[#6DC87A] bg-opacity-5 border border-[#6DC87A] border-opacity-20 rounded-xl p-3">
-            <p className="text-[#6DC87A] text-xs mb-1">verified volunteers only</p>
-            <p className="text-white opacity-30 text-xs">all volunteers undergo screening · no guest access</p>
+            <p className="text-[#6DC87A] text-sm mb-1">verified volunteers only</p>
+            <p className="text-white opacity-70 text-sm">all volunteers undergo screening · no guest access</p>
           </div>
         )}
       </div>
@@ -95,8 +95,8 @@ const LandingOptions = ({ role, setRole, onSignIn, onSignUp, onGuest }) => {
   )
 }
 
-const AuthModal = ({ onClose }) => {
-  const [role, setRole] = useState('user')
+const AuthModal = ({ onClose, defaultRole = 'user' }) => {
+  const [role, setRole] = useState(defaultRole)
   const [screen, setScreen] = useState('landing')
 
   return (
@@ -105,7 +105,7 @@ const AuthModal = ({ onClose }) => {
 
         <div className="flex items-center justify-between">
           <div className="w-8 h-1 bg-white bg-opacity-20 rounded-full" />
-          <button onClick={onClose} className="text-white opacity-30 hover:opacity-70 transition-opacity">
+          <button onClick={onClose} className="text-white opacity-70 hover:opacity-100 transition-opacity">
             <X size={20} />
           </button>
         </div>

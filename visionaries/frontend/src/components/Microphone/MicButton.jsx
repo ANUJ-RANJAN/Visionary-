@@ -11,8 +11,9 @@ const MicButton = ({ onTranscript }) => {
       <div className="relative flex items-center justify-center">
         {isListening && (
           <>
-            <div className="absolute w-24 h-24 rounded-full border border-[#FFB450] opacity-20 animate-ping" />
-            <div className="absolute w-20 h-20 rounded-full border border-[#FFB450] opacity-30 animate-ping delay-75" />
+            <div className="absolute w-48 h-48 rounded-full border border-[#FFB450] opacity-10 animate-ping" />
+<div className="absolute w-40 h-40 rounded-full border border-[#FFB450] opacity-20 animate-ping" />
+<div className="absolute w-36 h-36 rounded-full border border-[#FFB450] opacity-30 animate-ping" />
           </>
         )}
 
@@ -32,8 +33,8 @@ const MicButton = ({ onTranscript }) => {
           `}
         >
           {isListening
-            ? <Mic size={24} color="#0d0d0d" />
-            : <MicOff size={24} color="#0d0d0d" />
+            ? <Mic size={52} color="#0d0d0d" />
+            : <MicOff size={52} color="#0d0d0d" />
           }
         </button>
       </div>
