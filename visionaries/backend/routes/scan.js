@@ -2,53 +2,92 @@
  * POST /scan
  *
  * Receives a base64 image and question from the frontend.
- * Sends both to Claude's vision API which analyses the image and answers
- * the question. Checks confidence and searches Elasticsearch for product info.
+ * If a barcode is detected by the frontend, looks up Open Food Facts,
+ * Open Beauty Facts, and Open Products Facts databases in order.
+ * If no barcode or product not found in any database, falls back to Claude.
  *
  * Request: JSON
  *   - image: base64 encoded image string (from camera capture)
  *   - question: the user's voice question (transcribed by frontend)
+ *   - barcode: (optional) barcode number detected by frontend
  *
  * Response: JSON
- *   - answer: Claude's text response (read aloud by frontend)
- *   - lowConfidence: true if Claude sounds uncertain about the answer
+ *   - answer: text response (read aloud by frontend)
+ *   - lowConfidence: true if Claude sounds uncertain
+ *   - source: 'barcode' or 'ai'
+ *   - product: structured product info or null
  */
 const express = require('express');
 const router = express.Router();
 const axios = require('axios');
-const { BarcodeDetector } = require('barcode-detector/ponyfill');
 const { isLowConfidence } = require('../utils/confidence');
 
+const BARCODE_DATABASES = [
+  'https://world.openfoodfacts.org/api/v0/product',
+  'https://world.openbeautyfacts.org/api/v0/product',
+  'https://world.openproductsfacts.org/api/v0/product'
+];
+
+async function lookupBarcode(barcode) {
+  for (const db of BARCODE_DATABASES) {
+    try {
+      console.log(`Trying database: ${db}`);
+      const response = await axios.get(`${db}/${barcode}.json`);
+      const product = response.data.product;
+
+      if (product && product.product_name) {
+        console.log(`Product found: ${product.product_name}`);
+        return {
+          name: product.product_name,
+          ingredients: product.ingredients_text || 'No ingredients listed',
+          allergens: product.allergens || 'No allergen info',
+          brands: product.brands || '',
+          quantity: product.quantity || ''
+        };
+      }
+    } catch (err) {
+      console.error(`Database lookup failed: ${err.message}`);
+    }
+  }
+  return null;
+}
 
 router.post('/', async (req, res) => {
-  const { image, question } = req.body;
+  const { image, question, barcode } = req.body;
   console.log('question:', question);
   console.log('image received:', image ? 'yes' : 'no');
-  console.log('image length:', image?.length);
+  console.log('barcode received:', barcode || 'none');
 
   if (!question || !image) {
     return res.status(400).json({ error: 'Image and question are required' });
   }
 
   try {
-    // strip base64 header if present e.g. "data:image/jpeg;base64,..."
+    // STEP 1: if frontend detected a barcode, try all three databases
+    if (barcode) {
+      console.log('Looking up barcode:', barcode);
+      const product = await lookupBarcode(barcode);
+
+      if (product) {
+        const answer = `This is ${product.name} by ${product.brands || 'unknown brand'}. ${product.quantity ? 'Size: ' + product.quantity + '.' : ''} ${product.ingredients !== 'No ingredients listed' ? 'Ingredients: ' + product.ingredients + '.' : ''} ${product.allergens !== 'No allergen info' ? 'Allergens: ' + product.allergens : ''}`.trim();
+
+        return res.status(200).json({
+          answer,
+          lowConfidence: false,
+          source: 'barcode',
+          product
+        });
+      }
+
+      console.log('Product not found in any database, falling back to Claude');
+    }
+
+    // STEP 2: no barcode or product not found — use Claude
+    console.log('Sending to Claude...');
     const base64Image = image.includes(',') ? image.split(',')[1] : image;
     const mimeType = image.includes('data:')
       ? image.split(';')[0].split(':')[1]
       : 'image/jpeg';
-
-    // Attempt barcode detection before sending image to Anthropic
-    try {
-      const imageBuffer = Buffer.from(base64Image, 'base64');
-      const blob = new Blob([imageBuffer], { type: mimeType });
-      const barcodeDetector = new BarcodeDetector();
-      const barcodes = await barcodeDetector.detect(blob);
-      if (barcodes.length > 0) {
-        console.log('Barcode detected');
-      }
-    } catch (err) {
-      console.error('Barcode detection failed:', err?.message || err);
-    }
 
     const response = await axios.post(
       'https://api.anthropic.com/v1/messages',
@@ -94,11 +133,13 @@ Base this on how clearly you can see the object and read any text in the image.`
     res.status(200).json({
       answer,
       lowConfidence,
+      source: 'ai',
+      product: null
     });
 
   } catch (e) {
     console.error('Full error:', e.response?.data || e.message);
-    res.status(500).json({ error: 'Failed to get response from AI' });
+    res.status(500).json({ error: 'Failed to get response' });
   }
 });
 
