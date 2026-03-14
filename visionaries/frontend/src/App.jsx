@@ -89,32 +89,32 @@ function App() {
 
       {/* top bar */}
       <header className="flex items-center justify-between px-4 py-3 z-10">
-  <Logo />
-  <div className="flex items-center gap-3">
+        <Logo />
+        <div className="flex items-center gap-3">
 
-    {/* live badge */}
-    <span className="text-[#FFB450] text-xs border border-[#FFB450] border-opacity-30 px-2 py-1 rounded-full">
-      LIVE
-    </span>
+          {/* live badge */}
+          <span className="text-[#FFB450] text-xs border border-[#FFB450] border-opacity-30 px-2 py-1 rounded-full">
+            LIVE
+          </span>
 
-    {/* divider */}
-    <div className="w-px h-4 bg-white opacity-15" />
+          {/* divider */}
+          <div className="w-px h-4 bg-white opacity-15" />
 
-    {/* single auth button */}
-{/* single auth button */}
-<button
-  onClick={() => {
-    setAuthRole("user")
-    setShowAuth(true)
-  }}
-  className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl border border-[#FFB450] border-opacity-20 hover:border-opacity-40 transition-all"
->
-  <span className="text-[#FFB450] text-xs font-medium">login</span>
-  <span className="text-white opacity-25 text-xs">sign up</span>
-</button>
+          {/* single auth button */}
+          {/* single auth button */}
+          <button
+            onClick={() => {
+              setAuthRole("user")
+              setShowAuth(true)
+            }}
+            className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl border border-[#FFB450] border-opacity-20 hover:border-opacity-40 transition-all"
+          >
+            <span className="text-[#FFB450] text-xs font-medium">login</span>
+            <span className="text-white opacity-25 text-xs">sign up</span>
+          </button>
 
-  </div>
-</header>
+        </div>
+      </header>
 
       {/* camera */}
       <CameraFeed videoRef={videoRef} isReady={isReady} error={error} />
@@ -139,14 +139,14 @@ function App() {
 
       {/* bottom bar */}
       {!result && !isLoading && (
-        <div className="bg-[#111] px-4 py-6 flex flex-col items-center gap-4" style={{ minHeight: '25vh' }}>
+        <div className="bg-[#111] px-4 py-8 flex flex-col items-center gap-4" style={{ minHeight: '30vh' }}>
           <MicButton onTranscript={handleTranscript} />
           {transcript ? (
             <p className="text-white text-xs opacity-50 text-center px-4">
               "{transcript}"
             </p>
           ) : (
-            <p className="text-white text-xs opacity-20 text-center tracking-wide">
+            <p className="text-white text-sm opacity-60 text-center tracking-wide">
               point camera at an object and ask
             </p>
           )}
