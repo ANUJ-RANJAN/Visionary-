@@ -32,7 +32,7 @@ const ResultPanel = ({ result, onCallVolunteer, onScanAgain }) => {
 
   if (!result) return null
 
-  const isLowConfidence = result.confidence < 0.7
+  const isLowConfidence = result.confidence < 0.7 || result.suggestVolunteer
 
   return (
     <div className="bg-[#1a1208] border-t border-[#FFB450] border-opacity-20 rounded-t-3xl px-4 pt-4 pb-6 flex flex-col gap-3">

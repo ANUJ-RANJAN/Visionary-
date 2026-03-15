@@ -28,6 +28,13 @@ const BARCODE_DATABASES = [
   'https://world.openproductsfacts.org/api/v0/product'
 ];
 
+const SENSITIVE_KEYWORDS = [
+  'medicine', 'medication', 'drug', 'pill', 'tablet', 'capsule',
+  'chemical', 'hazardous', 'toxic', 'poison', 'flammable',
+  'fire', 'explosive', 'warning', 'danger', 'caution',
+  'prescription', 'dosage', 'overdose', 'bleach', 'acid'
+];
+
 async function lookupBarcode(barcode) {
   for (const db of BARCODE_DATABASES) {
     try {
@@ -52,6 +59,11 @@ async function lookupBarcode(barcode) {
   return null;
 }
 
+function containsSensitiveKeywords(text) {
+  const lower = text.toLowerCase();
+  return SENSITIVE_KEYWORDS.some(keyword => lower.includes(keyword));
+}
+
 router.post('/', async (req, res) => {
   const { image, question, barcode } = req.body;
   console.log('question:', question);
@@ -74,6 +86,7 @@ router.post('/', async (req, res) => {
         return res.status(200).json({
           answer,
           lowConfidence: false,
+          suggestVolunteer: containsSensitiveKeywords(answer),
           source: 'barcode',
           product
         });
@@ -110,8 +123,11 @@ router.post('/', async (req, res) => {
                 type: 'text',
                 text: `${question}
 
-Answer the question, then on a new line respond with exactly:
-CONFIDENCE: HIGH or CONFIDENCE: LOW or CONFIDENCE: MEDIUM
+Answer the question clearly and accurately.
+If the object is or contains medicine, chemicals, hazardous materials, or anything potentially dangerous,
+include this exact phrase at the end of your answer: "I recommend calling a volunteer for assistance with this item."
+Then on a new line respond with exactly:
+CONFIDENCE: HIGH or CONFIDENCE: LOW or CONFIDENCE: MEDIUM.
 Base this on how clearly you can see the object and read any text in the image.`
               }
             ]
@@ -129,10 +145,13 @@ Base this on how clearly you can see the object and read any text in the image.`
 
     const answer = response.data.content[0].text;
     const lowConfidence = isLowConfidence(answer);
+    const hasSensitiveContent = containsSensitiveKeywords(answer);
+    const suggestVolunteer = lowConfidence || hasSensitiveContent;
 
     res.status(200).json({
       answer,
       lowConfidence,
+      suggestVolunteer,
       source: 'ai',
       product: null
     });
