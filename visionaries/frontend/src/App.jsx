@@ -64,6 +64,7 @@ function App() {
         confidence: response.lowConfidence ? 0.5 : 0.9,
         source: response.source,
         product: response.product,
+        suggestVolunteer: response.suggestVolunteer
       };
 
       setResult(mapped);
